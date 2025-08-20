@@ -41,10 +41,16 @@ export async function analyzeAction(
     return { message: "Analysis successful.", data: result };
   } catch (error) {
     console.error("Error in analyzeAction:", error);
-    const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
+    const errorMessage =
+      error instanceof Error ? error.message : "An unknown error occurred.";
     return {
       message: "An unexpected error occurred during analysis.",
-      errors: { _form: ["Failed to analyze the content. Please try again later.", errorMessage] },
+      errors: {
+        _form: [
+          "Failed to analyze the content. Please try again later.",
+          `Details: ${errorMessage}`,
+        ],
+      },
     };
   }
 }
