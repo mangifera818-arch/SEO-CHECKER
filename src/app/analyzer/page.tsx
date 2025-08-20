@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useActionState } from "react";
-import { useFormStatus } from "react-dom";
+import React, { useEffect, useRef, useActionState, useTransition } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -27,11 +26,10 @@ const formSchema = z.object({
   source: z.string().url("Please enter a valid URL."),
 });
 
-function SubmitButton() {
-  const { pending } = useFormStatus();
+function SubmitButton({ isPending }: { isPending: boolean }) {
   return (
-    <Button type="submit" disabled={pending}>
-      {pending ? (
+    <Button type="submit" disabled={isPending}>
+      {isPending ? (
         <>
           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
           Analyzing...
@@ -49,6 +47,7 @@ export default function AnalyzerPage() {
   const { toast } = useToast();
   const [analysisResult, setAnalysisResult] =
     React.useState<AnalyzeYoutubeContentOutput | null>(null);
+  const [isPending, startTransition] = useTransition();
 
   const initialState: FormState = { message: "" };
   const [state, formAction] = useActionState(analyzeAction, initialState);
@@ -82,7 +81,13 @@ export default function AnalyzerPage() {
     }
   }, [state, toast, form]);
 
-  const { pending } = useFormStatus();
+  const onSubmit = (data: z.infer<typeof formSchema>) => {
+    const formData = new FormData();
+    formData.append("source", data.source);
+    startTransition(() => {
+      formAction(formData);
+    });
+  };
 
   return (
     <div className="space-y-6">
@@ -97,8 +102,7 @@ export default function AnalyzerPage() {
           <Form {...form}>
             <form
               ref={formRef}
-              action={formAction}
-              onSubmit={form.handleSubmit(() => formRef.current?.requestSubmit())}
+              onSubmit={form.handleSubmit(onSubmit)}
               className="flex w-full max-w-lg items-start space-x-2"
             >
               <FormField
@@ -117,13 +121,13 @@ export default function AnalyzerPage() {
                   </FormItem>
                 )}
               />
-              <SubmitButton />
+              <SubmitButton isPending={isPending} />
             </form>
           </Form>
         </CardContent>
       </Card>
 
-      {pending && (
+      {isPending && (
         <Card className="flex min-h-[400px] items-center justify-center border-dashed">
           <div className="text-center text-muted-foreground">
             <Loader2 className="mx-auto h-12 w-12 animate-spin" />
@@ -132,7 +136,7 @@ export default function AnalyzerPage() {
         </Card>
       )}
 
-      {!pending && analysisResult && (
+      {!isPending && analysisResult && (
         analysisResult.type === 'video' ? (
           <VideoAnalysisResult data={analysisResult} />
         ) : (
@@ -140,7 +144,7 @@ export default function AnalyzerPage() {
         )
       )}
 
-      {!pending && !analysisResult && (
+      {!isPending && !analysisResult && (
         <Card className="flex min-h-[400px] items-center justify-center border-dashed">
           <div className="text-center text-muted-foreground">
             <Youtube className="mx-auto h-12 w-12" />
