@@ -108,7 +108,7 @@ export default function SeoAssistantPage() {
                     <FormLabel>Topic Keywords</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., 'Next.js 14 tutorial', 'React state management'"
+                        placeholder="Enter relevant keywords for your video topic."
                         {...field}
                       />
                     </FormControl>
@@ -124,7 +124,7 @@ export default function SeoAssistantPage() {
                     <FormLabel>Target Audience</FormLabel>
                     <FormControl>
                       <Textarea
-                        placeholder="e.g., 'Beginner web developers', 'Experienced React programmers'"
+                        placeholder="Describe who your video is for."
                         {...field}
                       />
                     </FormControl>
