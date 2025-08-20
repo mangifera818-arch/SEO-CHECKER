@@ -1,32 +1,128 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+"use client";
+
+import React, { useEffect, useState, useActionState, useRef } from "react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ClipboardCheck } from "lucide-react";
+import { ClipboardCheck, Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { useToast } from "@/hooks/use-toast";
+import { auditAction, FormState } from "./actions";
+import ChannelAuditResult from "@/components/channel-audit-result";
+import type { PerformChannelAuditOutput } from "@/ai/flows/perform-channel-audit";
 
 export default function AuditPage() {
+  const { toast } = useToast();
+  const [youtubeChannelId, setYoutubeChannelId] = useState("UC1234567890ABCDEFGHIJKL"); // Default or fetched from user settings
+  const [isAuditing, setIsAuditing] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [auditResult, setAuditResult] = useState<PerformChannelAuditOutput | null>(null);
+
+  const initialState: FormState = { message: "" };
+  const [state, formAction] = useActionState(auditAction, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    let progressInterval: NodeJS.Timeout;
+    if (isAuditing) {
+      setProgress(0);
+      setAuditResult(null);
+      progressInterval = setInterval(() => {
+        setProgress(prev => {
+          if (prev >= 95) {
+            clearInterval(progressInterval);
+            return 95;
+          }
+          return prev + 5;
+        });
+      }, 500);
+    }
+    return () => clearInterval(progressInterval);
+  }, [isAuditing]);
+
+  useEffect(() => {
+    if (state.message) {
+      setIsAuditing(false);
+      setProgress(100);
+
+      if (state.data) {
+        toast({
+          title: "Audit Complete!",
+          description: "Your channel health audit is ready.",
+        });
+        setAuditResult(state.data);
+      } else if (state.errors) {
+        toast({
+          title: "Audit Failed",
+          description: state.errors._form?.[0] || state.errors.youtubeChannelId?.[0] || "An error occurred.",
+          variant: "destructive",
+        });
+        setProgress(0);
+      }
+    }
+  }, [state, toast]);
+
+  const handleAuditClick = () => {
+    setIsAuditing(true);
+    const formData = new FormData(formRef.current!);
+    formAction(formData);
+  };
+
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Channel Health Audit</CardTitle>
-          <p className="text-muted-foreground">
+          <CardDescription>
             Get a comprehensive health check for your YouTube channel.
-          </p>
+          </CardDescription>
         </CardHeader>
         <CardContent>
-          <Button>
-            <ClipboardCheck className="mr-2 h-4 w-4" /> Start Audit
-          </Button>
+          <form ref={formRef} action={formAction}>
+            <input type="hidden" name="youtubeChannelId" value={youtubeChannelId} />
+            <Button onClick={handleAuditClick} disabled={isAuditing}>
+              {isAuditing ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Auditing...
+                </>
+              ) : (
+                <>
+                  <ClipboardCheck className="mr-2 h-4 w-4" /> Start Audit
+                </>
+              )}
+            </Button>
+          </form>
         </CardContent>
       </Card>
-      <Card className="flex min-h-[400px] items-center justify-center border-dashed">
-        <div className="w-full max-w-md text-center text-muted-foreground">
-          <ClipboardCheck className="mx-auto h-12 w-12" />
-          <h2 className="mt-4 text-xl font-semibold">Ready to audit your channel</h2>
-          <p className="mt-2 mb-4">Click the button to begin the audit process.</p>
-          <Progress value={0} className="w-full" />
-        </div>
-      </Card>
+
+      {isAuditing || auditResult ? (
+         <Card>
+           <CardHeader>
+             <CardTitle>Audit in Progress</CardTitle>
+           </CardHeader>
+           <CardContent className="flex min-h-[400px] flex-col items-center justify-center space-y-4">
+             {auditResult ? (
+                <ChannelAuditResult data={auditResult} />
+             ) : (
+                <>
+                    <div className="w-full max-w-md text-center text-muted-foreground">
+                        <Loader2 className="mx-auto h-12 w-12 animate-spin text-primary" />
+                        <h2 className="mt-4 text-xl font-semibold">Analyzing your channel...</h2>
+                        <p className="mt-2 mb-4">This may take a moment. We're checking everything.</p>
+                        <Progress value={progress} className="w-full" />
+                    </div>
+                </>
+             )}
+           </CardContent>
+         </Card>
+      ) : (
+        <Card className="flex min-h-[400px] items-center justify-center border-dashed">
+          <div className="text-center text-muted-foreground">
+            <ClipboardCheck className="mx-auto h-12 w-12" />
+            <h2 className="mt-4 text-xl font-semibold">Ready to audit your channel</h2>
+            <p className="mt-2 mb-4">Click the "Start Audit" button to begin.</p>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
