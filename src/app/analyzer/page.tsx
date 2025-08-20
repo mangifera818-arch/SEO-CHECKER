@@ -70,16 +70,20 @@ export default function AnalyzerPage() {
         setAnalysisResult(state.data);
         form.reset();
       } else if (state.errors) {
-        // Use a more specific error title and description
-        const title = state.message.startsWith("Validation") ? "Validation Error" : "Error";
-        const description = state.errors._form?.[0] || state.message;
-        
+        const title = state.message.startsWith("Validation")
+          ? "Validation Error"
+          : "Error";
+        const description =
+          state.errors._form?.[0] ||
+          state.errors.source?.[0] ||
+          state.message;
+
         toast({
           title: title,
           description: description,
           variant: "destructive",
         });
-        
+
         if (state.errors.source) {
           form.setError("source", { message: state.errors.source[0] });
         }
