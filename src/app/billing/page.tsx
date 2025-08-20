@@ -1,6 +1,11 @@
+
+"use client";
+
 import { Card, CardHeader, CardTitle, CardContent, CardFooter, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Check } from "lucide-react";
+import { usePlan } from "@/context/PlanContext";
+import { useToast } from "@/hooks/use-toast";
 
 const features = [
   "AI SEO Assistant",
@@ -9,12 +14,25 @@ const features = [
 ];
 
 export default function BillingPage() {
+  const { plan, setPlan } = usePlan();
+  const { toast } = useToast();
+
+  const handleUpgrade = () => {
+    setPlan("Pro");
+    toast({
+      title: "Upgrade Successful!",
+      description: "You are now on the Pro plan.",
+    });
+  };
+
+  const isPro = plan === "Pro";
+
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
         <CardHeader>
           <CardTitle>Your Current Plan</CardTitle>
-          <CardDescription>You are currently on the Free Plan.</CardDescription>
+          <CardDescription>You are currently on the {plan} Plan.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
             <div className="rounded-lg border bg-secondary/50 p-4">
@@ -35,7 +53,7 @@ export default function BillingPage() {
             </ul>
         </CardContent>
         <CardFooter>
-            <Button disabled>Your Current Plan</Button>
+            <Button disabled={!isPro}>Your Current Plan</Button>
         </CardFooter>
       </Card>
       <Card>
@@ -58,7 +76,9 @@ export default function BillingPage() {
             </ul>
         </CardContent>
         <CardFooter>
-            <Button>Upgrade to Pro</Button>
+            <Button onClick={handleUpgrade} disabled={isPro}>
+                {isPro ? "You are on the Pro Plan" : "Upgrade to Pro"}
+            </Button>
         </CardFooter>
       </Card>
     </div>

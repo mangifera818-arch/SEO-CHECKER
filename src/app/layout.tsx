@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -26,6 +27,7 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import React from "react";
 import { Toaster } from "@/components/ui/toaster";
+import { PlanProvider, usePlan } from "@/context/PlanContext";
 import './globals.css';
 
 const mainNavItems = [
@@ -42,11 +44,23 @@ const bottomNavItems = [
 
 const allNavItems = [...mainNavItems, ...bottomNavItems];
 
-export default function AppLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+function UserProfile() {
+    const { plan } = usePlan();
+    return (
+        <div className="flex items-center gap-2 p-2">
+            <Avatar className="h-8 w-8">
+                <AvatarImage src="https://placehold.co/40x40.png" alt="@user" data-ai-hint="male avatar" />
+                <AvatarFallback>U</AvatarFallback>
+            </Avatar>
+            <div className="flex flex-col">
+                <span className="text-sm font-medium">User</span>
+                <span className="text-xs text-muted-foreground">{plan} Plan</span>
+            </div>
+        </div>
+    );
+}
+
+function AppContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const currentPage = allNavItems.slice().reverse().find(item => {
     if (item.exact) {
@@ -64,24 +78,35 @@ export default function AppLayout({
   }
 
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
-      </head>
-      <body className="font-body antialiased">
-        <SidebarProvider>
-          <Sidebar>
-            <SidebarHeader>
-              <div className="flex items-center gap-2">
-                <Bot className="h-8 w-8 text-primary" />
-                <h1 className="text-xl font-semibold">TubeSEO</h1>
-              </div>
-            </SidebarHeader>
-            <SidebarContent>
-              <SidebarMenu>
-                {mainNavItems.map((item) => (
+    <SidebarProvider>
+      <Sidebar>
+        <SidebarHeader>
+          <div className="flex items-center gap-2">
+            <Bot className="h-8 w-8 text-primary" />
+            <h1 className="text-xl font-semibold">TubeSEO</h1>
+          </div>
+        </SidebarHeader>
+        <SidebarContent>
+          <SidebarMenu>
+            {mainNavItems.map((item) => (
+              <SidebarMenuItem key={item.href}>
+                <SidebarMenuButton
+                  asChild
+                  isActive={isNavItemActive(item)}
+                  tooltip={{ children: item.label }}
+                >
+                  <Link href={item.href}>
+                    <item.icon />
+                    <span>{item.label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarContent>
+        <SidebarFooter>
+            <SidebarMenu>
+                {bottomNavItems.map((item) => (
                   <SidebarMenuItem key={item.href}>
                     <SidebarMenuButton
                       asChild
@@ -95,51 +120,44 @@ export default function AppLayout({
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}
-              </SidebarMenu>
-            </SidebarContent>
-            <SidebarFooter>
-                <SidebarMenu>
-                    {bottomNavItems.map((item) => (
-                      <SidebarMenuItem key={item.href}>
-                        <SidebarMenuButton
-                          asChild
-                          isActive={isNavItemActive(item)}
-                          tooltip={{ children: item.label }}
-                        >
-                          <Link href={item.href}>
-                            <item.icon />
-                            <span>{item.label}</span>
-                          </Link>
-                        </SidebarMenuButton>
-                      </SidebarMenuItem>
-                    ))}
-                    <SidebarMenuItem>
-                        <div className="flex items-center gap-2 p-2">
-                            <Avatar className="h-8 w-8">
-                                <AvatarImage src="https://placehold.co/40x40.png" alt="@user" data-ai-hint="male avatar" />
-                                <AvatarFallback>U</AvatarFallback>
-                            </Avatar>
-                            <div className="flex flex-col">
-                                <span className="text-sm font-medium">User</span>
-                                <span className="text-xs text-muted-foreground">Free Plan</span>
-                            </div>
-                        </div>
-                    </SidebarMenuItem>
-                </SidebarMenu>
-            </SidebarFooter>
-          </Sidebar>
-          <SidebarInset>
-            <header className="flex h-14 items-center gap-4 border-b bg-card px-6">
-                <SidebarTrigger className="md:hidden" />
-                <h1 className="text-lg font-semibold md:text-xl">
-                    { currentPage?.label ?? "Dashboard" }
-                </h1>
-            </header>
-            <main className="flex-1 overflow-auto p-4 md:p-6">
-                {children}
-            </main>
-          </SidebarInset>
-        </SidebarProvider>
+                <SidebarMenuItem>
+                    <UserProfile />
+                </SidebarMenuItem>
+            </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
+      <SidebarInset>
+        <header className="flex h-14 items-center gap-4 border-b bg-card px-6">
+            <SidebarTrigger className="md:hidden" />
+            <h1 className="text-lg font-semibold md:text-xl">
+                { currentPage?.label ?? "Dashboard" }
+            </h1>
+        </header>
+        <main className="flex-1 overflow-auto p-4 md:p-6">
+            {children}
+        </main>
+      </SidebarInset>
+    </SidebarProvider>
+  );
+}
+
+
+export default function AppLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return (
+    <html lang="en" className="dark" suppressHydrationWarning>
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
+      </head>
+      <body className="font-body antialiased">
+        <PlanProvider>
+          <AppContent>{children}</AppContent>
+        </PlanProvider>
         <Toaster />
       </body>
     </html>
