@@ -98,7 +98,7 @@ export default function AnalyzerPage() {
             <form
               ref={formRef}
               action={formAction}
-              onSubmit={form.handleSubmit(() => formAction(new FormData(formRef.current!)))}
+              onSubmit={form.handleSubmit(() => formRef.current?.requestSubmit())}
               className="flex w-full max-w-lg items-start space-x-2"
             >
               <FormField
