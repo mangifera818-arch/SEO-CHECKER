@@ -105,7 +105,7 @@ function AppContent({ children }: { children: React.ReactNode }) {
         <SidebarHeader>
           <div className="flex items-center gap-2">
             <Bot className="h-8 w-8 text-primary" />
-            <h1 className="text-xl font-semibold">TubeSEO</h1>
+            <h1 className="text-xl font-semibold">seo check</h1>
           </div>
         </SidebarHeader>
         <SidebarContent>
