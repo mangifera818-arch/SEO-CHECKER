@@ -1,5 +1,5 @@
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
-import { LineChart, Search, ClipboardCheck, Video } from "lucide-react";
+import { LineChart, Search, ClipboardCheck } from "lucide-react";
 
 const metrics = [
   {
@@ -15,12 +15,6 @@ const metrics = [
     description: "Average change in last 7 days.",
   },
   {
-    title: "Videos Analyzed",
-    value: "7",
-    icon: Video,
-    description: "Total videos analyzed this month.",
-  },
-  {
     title: "Channel Audits",
     value: "1 / 1",
     icon: ClipboardCheck,
@@ -30,7 +24,7 @@ const metrics = [
 
 export default function DashboardPage() {
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {metrics.map((metric, index) => (
         <Card key={index}>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">

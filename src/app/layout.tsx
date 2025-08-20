@@ -16,7 +16,6 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   LayoutDashboard,
   Sparkles,
-  Youtube,
   ClipboardCheck,
   LineChart,
   Search,
@@ -33,7 +32,6 @@ import './globals.css';
 const mainNavItems = [
   { href: "/", icon: LayoutDashboard, label: "Dashboard", exact: true },
   { href: "/seo-assistant", icon: Sparkles, label: "AI SEO Assistant" },
-  { href: "/analyzer", icon: Youtube, label: "Video Analyzer" },
   { href: "/audit", icon: ClipboardCheck, label: "Channel Audit" },
   { href: "/rank-tracker", icon: LineChart, label: "Rank Tracker" },
   { href: "/keywords", icon: Search, label: "Keyword Explorer" },
