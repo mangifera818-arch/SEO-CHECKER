@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useActionState, useRef } from "react";
+import { useFormStatus } from 'react-dom';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ClipboardCheck, Loader2 } from "lucide-react";
@@ -9,6 +10,33 @@ import { useToast } from "@/hooks/use-toast";
 import { auditAction, FormState } from "./actions";
 import ChannelAuditResult from "@/components/channel-audit-result";
 import type { PerformChannelAuditOutput } from "@/ai/flows/perform-channel-audit";
+
+function SubmitButton() {
+    const { pending } = useFormStatus();
+
+    useEffect(() => {
+        if (pending) {
+            // This is a workaround to trigger the parent component's state update
+            // when the form submission starts.
+            const event = new CustomEvent('audit-start');
+            window.dispatchEvent(event);
+        }
+    }, [pending]);
+
+    return (
+        <Button type="submit" disabled={pending}>
+            {pending ? (
+                <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Auditing...
+                </>
+            ) : (
+                <>
+                    <ClipboardCheck className="mr-2 h-4 w-4" /> Start Audit
+                </>
+            )}
+        </Button>
+    )
+}
 
 export default function AuditPage() {
   const { toast } = useToast();
@@ -20,6 +48,12 @@ export default function AuditPage() {
   const initialState: FormState = { message: "" };
   const [state, formAction] = useActionState(auditAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
+  
+  useEffect(() => {
+    const handleAuditStart = () => setIsAuditing(true);
+    window.addEventListener('audit-start', handleAuditStart);
+    return () => window.removeEventListener('audit-start', handleAuditStart);
+  }, []);
 
   useEffect(() => {
     let progressInterval: NodeJS.Timeout;
@@ -57,15 +91,11 @@ export default function AuditPage() {
           variant: "destructive",
         });
         setProgress(0);
+        setIsAuditing(false);
       }
     }
   }, [state, toast]);
 
-  const handleAuditClick = () => {
-    setIsAuditing(true);
-    const formData = new FormData(formRef.current!);
-    formAction(formData);
-  };
 
   return (
     <div className="space-y-6">
@@ -79,17 +109,7 @@ export default function AuditPage() {
         <CardContent>
           <form ref={formRef} action={formAction}>
             <input type="hidden" name="youtubeChannelId" value={youtubeChannelId} />
-            <Button onClick={handleAuditClick} disabled={isAuditing}>
-              {isAuditing ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Auditing...
-                </>
-              ) : (
-                <>
-                  <ClipboardCheck className="mr-2 h-4 w-4" /> Start Audit
-                </>
-              )}
-            </Button>
+            <SubmitButton />
           </form>
         </CardContent>
       </Card>
@@ -97,7 +117,7 @@ export default function AuditPage() {
       {isAuditing || auditResult ? (
          <Card>
            <CardHeader>
-             <CardTitle>Audit in Progress</CardTitle>
+             <CardTitle>{auditResult ? "Audit Result" : "Audit in Progress"}</CardTitle>
            </CardHeader>
            <CardContent className="flex min-h-[400px] flex-col items-center justify-center space-y-4">
              {auditResult ? (
