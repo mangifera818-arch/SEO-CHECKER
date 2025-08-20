@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState, useFormStatus } from "react-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -53,7 +53,7 @@ export default function SeoAssistantPage() {
   const [seoResult, setSeoResult] = React.useState<GenerateSeoElementsOutput | null>(null);
 
   const initialState: FormState = { message: "" };
-  const [state, formAction] = useFormState(generateAction, initialState);
+  const [state, formAction] = useActionState(generateAction, initialState);
   const formRef = useRef<HTMLFormElement>(null);
 
   const form = useForm<z.infer<typeof formSchema>>({
