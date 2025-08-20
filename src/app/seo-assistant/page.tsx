@@ -90,9 +90,9 @@ export default function SeoAssistantPage() {
       <Card>
         <CardHeader>
           <CardTitle>AI SEO Assistant</CardTitle>
-          <FormDescription>
+          <p className="text-sm text-muted-foreground">
             Provide your video topic and target audience, and let our AI generate optimized titles, descriptions, and more.
-          </FormDescription>
+          </p>
         </CardHeader>
         <CardContent>
           <Form {...form}>
