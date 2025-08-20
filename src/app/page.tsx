@@ -4,13 +4,13 @@ import { LineChart, Search, ClipboardCheck } from "lucide-react";
 const metrics = [
   {
     title: "Tracked Keywords",
-    value: "3 / 5",
+    value: "0 / 5",
     icon: Search,
     description: "Your ranking in search results.",
   },
   {
     title: "Avg. Rank Change",
-    value: "+1.2",
+    value: "+0.0",
     icon: LineChart,
     description: "Average change in last 7 days.",
   },
