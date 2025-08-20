@@ -33,7 +33,7 @@ export async function trackKeywordRank(input: TrackKeywordRankInput): Promise<Tr
 
 const prompt = ai.definePrompt({
   name: 'trackKeywordRankPrompt',
-  input: {schema: TrackKeywordRankInputSchema},
+  input: {schema: TrackKeywordRankInputSchema.extend({ salt: z.number() })},
   output: {schema: TrackKeywordRankOutputSchema},
   prompt: `You are a YouTube SEO expert. A user wants to track their video ranking for a specific keyword.
 Given the keyword and their channel ID, estimate the current search rank for that keyword on YouTube.
@@ -44,6 +44,8 @@ To make the simulation believable, introduce variability in the results for diff
 
 - The rank should be an integer between 1 and 50. If it's unlikely to be ranked, return 0.
 - The change should be a small integer, e.g., between -5 and 5.
+
+IMPORTANT: Use this random salt value to ensure your response is unique and not a repeat of a previous one: {{{salt}}}
 
 Keyword: {{{keyword}}}
 Channel ID: {{{youtubeChannelId}}}
@@ -58,7 +60,7 @@ const trackKeywordRankFlow = ai.defineFlow(
     outputSchema: TrackKeywordRankOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
+    const {output} = await prompt({...input, salt: Math.random()});
     return output!;
   }
 );
