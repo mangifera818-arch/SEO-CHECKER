@@ -19,7 +19,6 @@ import {
   Sparkles,
   LineChart,
   Search,
-  CreditCard,
   Settings,
   Bot,
 } from "lucide-react";
@@ -27,7 +26,6 @@ import { usePathname } from "next/navigation";
 import Link from "next/link";
 import React from "react";
 import { Toaster } from "@/components/ui/toaster";
-import { PlanProvider, usePlan } from "@/context/PlanContext";
 import './globals.css';
 
 const mainNavItems = [
@@ -38,14 +36,12 @@ const mainNavItems = [
 ];
 
 const bottomNavItems = [
-    { href: "/billing", icon: CreditCard, label: "Billing" },
     { href: "/settings", icon: Settings, label: "Settings" },
 ];
 
 const allNavItems = [...mainNavItems, ...bottomNavItems];
 
 function UserProfile() {
-    const { plan } = usePlan();
     return (
         <div className="flex items-center gap-2 p-2">
             <Avatar className="h-8 w-8">
@@ -54,7 +50,6 @@ function UserProfile() {
             </Avatar>
             <div className="flex flex-col">
                 <span className="text-sm font-medium">User</span>
-                <span className="text-xs text-muted-foreground">{plan} Plan</span>
             </div>
         </div>
     );
@@ -155,9 +150,7 @@ export default function AppLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <PlanProvider>
-          <AppContent>{children}</AppContent>
-        </PlanProvider>
+        <AppContent>{children}</AppContent>
         <Toaster />
       </body>
     </html>
