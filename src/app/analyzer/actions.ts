@@ -40,7 +40,7 @@ export async function analyzeAction(
     const result = await analyzeYoutubeContent(input);
     return { message: "Analysis successful.", data: result };
   } catch (error) {
-    console.error(error);
+    console.error("Error in analyzeAction:", error);
     const errorMessage = error instanceof Error ? error.message : "An unknown error occurred.";
     return {
       message: "An unexpected error occurred during analysis.",
