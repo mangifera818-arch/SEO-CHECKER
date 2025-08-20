@@ -20,7 +20,9 @@ const formSchema = z.object({
   keyword: z.string().min(2, "Please enter at least 2 characters."),
 });
 
-const initialKeywords: TrackKeywordRankOutput[] = [];
+type TrackedKeyword = TrackKeywordRankOutput & { id: number };
+
+const initialKeywords: TrackedKeyword[] = [];
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -41,7 +43,7 @@ function SubmitButton() {
 
 export default function RankTrackerPage() {
   const { toast } = useToast();
-  const [trackedKeywords, setTrackedKeywords] = useState<TrackKeywordRankOutput[]>(initialKeywords);
+  const [trackedKeywords, setTrackedKeywords] = useState<TrackedKeyword[]>(initialKeywords);
   const [youtubeChannelId, setYoutubeChannelId] = useState("UC1234567890ABCDEFGHIJKL"); // Default or fetched from user settings
   const { pending } = useFormStatus();
 
@@ -59,11 +61,22 @@ export default function RankTrackerPage() {
   useEffect(() => {
     if (state.message) {
       if (state.data) {
+        if (trackedKeywords.some(kw => kw.keyword.toLowerCase() === state.data!.keyword.toLowerCase())) {
+           toast({
+            title: "Already Tracked",
+            description: `You are already tracking "${state.data.keyword}".`,
+            variant: "default",
+          });
+          return;
+        }
+
         toast({
           title: "Success!",
           description: `Started tracking "${state.data.keyword}".`,
         });
-        setTrackedKeywords(prev => [state.data!, ...prev]);
+
+        const newKeyword: TrackedKeyword = { ...state.data, id: Date.now() };
+        setTrackedKeywords(prev => [newKeyword, ...prev]);
         form.reset();
       } else if (state.errors) {
         toast({
@@ -73,7 +86,7 @@ export default function RankTrackerPage() {
         });
       }
     }
-  }, [state, toast, form]);
+  }, [state, toast, form, trackedKeywords]);
   
   return (
     <div className="space-y-6">
@@ -129,7 +142,7 @@ export default function RankTrackerPage() {
             </TableHeader>
             <TableBody>
               {trackedKeywords.map((item) => (
-                <TableRow key={item.keyword}>
+                <TableRow key={item.id}>
                   <TableCell className="font-medium">{item.keyword}</TableCell>
                   <TableCell>{item.rank > 0 ? item.rank : 'Unranked'}</TableCell>
                   <TableCell>
