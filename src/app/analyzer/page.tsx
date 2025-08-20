@@ -1,36 +1,153 @@
+"use client";
+
+import React, { useEffect, useRef, useActionState } from "react";
+import { useFormStatus } from "react-dom";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Youtube, Search } from "lucide-react";
+import { Youtube, Search, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { analyzeAction, FormState } from "./actions";
+import type { AnalyzeYoutubeContentOutput } from "@/ai/flows/analyze-youtube-content";
+import VideoAnalysisResult from "@/components/video-analysis-result";
+import ChannelAnalysisResult from "@/components/channel-analysis-result";
+
+const formSchema = z.object({
+  source: z.string().url("Please enter a valid URL."),
+});
+
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+          Analyzing...
+        </>
+      ) : (
+        <>
+          <Search className="mr-2 h-4 w-4" /> Analyze
+        </>
+      )}
+    </Button>
+  );
+}
 
 export default function AnalyzerPage() {
+  const { toast } = useToast();
+  const [analysisResult, setAnalysisResult] =
+    React.useState<AnalyzeYoutubeContentOutput | null>(null);
+
+  const initialState: FormState = { message: "" };
+  const [state, formAction] = useActionState(analyzeAction, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      source: "",
+    },
+  });
+
+  useEffect(() => {
+    if (state.message) {
+      if (state.data) {
+        toast({
+          title: "Success!",
+          description: state.message,
+        });
+        setAnalysisResult(state.data);
+        form.reset();
+      } else if (state.errors) {
+        toast({
+          title: "Error",
+          description: state.message,
+          variant: "destructive",
+        });
+        if (state.errors.source)
+          form.setError("source", { message: state.errors.source[0] });
+      }
+    }
+  }, [state, toast, form]);
+
+  const { pending } = useFormStatus();
+
   return (
     <div className="space-y-6">
       <Card>
         <CardHeader>
           <CardTitle>Video & Channel Analyzer</CardTitle>
           <p className="text-muted-foreground">
-            Enter a YouTube video URL or Channel ID to get detailed analytics.
+            Enter a YouTube video or channel URL to get detailed analytics.
           </p>
         </CardHeader>
         <CardContent>
-          <div className="flex w-full max-w-lg items-center space-x-2">
-            <Input
-              type="text"
-              placeholder="Enter YouTube Video URL or Channel ID..."
-            />
-            <Button type="submit">
-              <Search className="mr-2 h-4 w-4" /> Analyze
-            </Button>
-          </div>
+          <Form {...form}>
+            <form
+              ref={formRef}
+              action={formAction}
+              onSubmit={form.handleSubmit(() => formAction(new FormData(formRef.current!)))}
+              className="flex w-full max-w-lg items-start space-x-2"
+            >
+              <FormField
+                control={form.control}
+                name="source"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormLabel className="sr-only">YouTube URL</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="Enter YouTube Video or Channel URL..."
+                        {...field}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <SubmitButton />
+            </form>
+          </Form>
         </CardContent>
       </Card>
-      <Card className="flex min-h-[400px] items-center justify-center border-dashed">
-        <div className="text-center text-muted-foreground">
-          <Youtube className="mx-auto h-12 w-12" />
-          <p className="mt-4">Analysis results will be displayed here.</p>
-        </div>
-      </Card>
+
+      {pending && (
+        <Card className="flex min-h-[400px] items-center justify-center border-dashed">
+          <div className="text-center text-muted-foreground">
+            <Loader2 className="mx-auto h-12 w-12 animate-spin" />
+            <p className="mt-4">Analyzing content... Please wait.</p>
+          </div>
+        </Card>
+      )}
+
+      {!pending && analysisResult && (
+        analysisResult.type === 'video' ? (
+          <VideoAnalysisResult data={analysisResult} />
+        ) : (
+          <ChannelAnalysisResult data={analysisResult} />
+        )
+      )}
+
+      {!pending && !analysisResult && (
+        <Card className="flex min-h-[400px] items-center justify-center border-dashed">
+          <div className="text-center text-muted-foreground">
+            <Youtube className="mx-auto h-12 w-12" />
+            <p className="mt-4">Analysis results will be displayed here.</p>
+          </div>
+        </Card>
+      )}
     </div>
   );
 }
