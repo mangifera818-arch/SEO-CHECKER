@@ -1,17 +1,83 @@
+"use client";
+
+import React, { useEffect, useRef, useState, useActionState } from "react";
+import { useFormStatus, useFormState as useActionFormState } from "react-dom";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { PlusCircle, ArrowUp, ArrowDown } from "lucide-react";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form";
+import { PlusCircle, ArrowUp, ArrowDown, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { trackKeywordAction, FormState } from "./actions";
+import type { TrackKeywordRankOutput } from "@/ai/flows/track-keyword-rank";
 
-const trackedKeywords = [
-  { keyword: "Next.js 14 tutorial", rank: 5, change: 2, trend: "up" },
-  { keyword: "React state management", rank: 12, change: -1, trend: "down" },
-  { keyword: "ShadCN UI guide", rank: 8, change: 0, trend: "stable" },
-  { keyword: "Genkit AI tutorial", rank: 3, change: 5, trend: "up" },
+const formSchema = z.object({
+  keyword: z.string().min(2, "Please enter at least 2 characters."),
+});
+
+const initialKeywords: TrackKeywordRankOutput[] = [
+  { keyword: "Next.js 14 tutorial", rank: 5, change: 2 },
+  { keyword: "React state management", rank: 12, change: -1 },
+  { keyword: "ShadCN UI guide", rank: 8, change: 0 },
 ];
 
+function SubmitButton() {
+  const { pending } = useFormStatus();
+  return (
+    <Button type="submit" disabled={pending}>
+      {pending ? (
+        <>
+          <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Tracking...
+        </>
+      ) : (
+        <>
+          <PlusCircle className="mr-2 h-4 w-4" /> Add Keyword
+        </>
+      )}
+    </Button>
+  );
+}
+
 export default function RankTrackerPage() {
+  const { toast } = useToast();
+  const [trackedKeywords, setTrackedKeywords] = useState<TrackKeywordRankOutput[]>(initialKeywords);
+  const [youtubeChannelId, setYoutubeChannelId] = useState("UC1234567890ABCDEFGHIJKL"); // Default or fetched from user settings
+
+  const initialState: FormState = { message: "" };
+  const [state, formAction] = useActionState(trackKeywordAction, initialState);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      keyword: "",
+    },
+  });
+
+  useEffect(() => {
+    if (state.message) {
+      if (state.data) {
+        toast({
+          title: "Success!",
+          description: `Started tracking "${state.data.keyword}".`,
+        });
+        setTrackedKeywords(prev => [state.data!, ...prev]);
+        form.reset();
+      } else if (state.errors) {
+        toast({
+          title: "Error",
+          description: state.errors._form?.[0] || state.errors.keyword?.[0] || state.errors.youtubeChannelId?.[0] || "An error occurred.",
+          variant: "destructive",
+        });
+      }
+    }
+  }, [state, toast, form]);
+  
   return (
     <div className="space-y-6">
       <Card>
@@ -20,12 +86,28 @@ export default function RankTrackerPage() {
           <CardDescription>Enter a keyword to start tracking its rank on YouTube.</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex w-full max-w-lg items-center space-x-2">
-            <Input type="text" placeholder="Enter keyword..." />
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> Add Keyword
-            </Button>
-          </div>
+          <Form {...form}>
+            <form
+              ref={formRef}
+              action={formAction}
+              className="flex w-full max-w-lg items-start space-x-2"
+            >
+              <FormField
+                control={form.control}
+                name="keyword"
+                render={({ field }) => (
+                  <FormItem className="flex-1">
+                    <FormControl>
+                      <Input placeholder="Enter keyword..." {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <input type="hidden" name="youtubeChannelId" value={youtubeChannelId} />
+              <SubmitButton />
+            </form>
+          </Form>
         </CardContent>
       </Card>
       <Card>
@@ -46,11 +128,11 @@ export default function RankTrackerPage() {
               {trackedKeywords.map((item) => (
                 <TableRow key={item.keyword}>
                   <TableCell className="font-medium">{item.keyword}</TableCell>
-                  <TableCell>{item.rank}</TableCell>
+                  <TableCell>{item.rank > 0 ? item.rank : 'Unranked'}</TableCell>
                   <TableCell>
                     <div className="flex items-center">
-                      {item.trend === 'up' && <ArrowUp className="h-4 w-4 text-green-500 mr-1" />}
-                      {item.trend === 'down' && <ArrowDown className="h-4 w-4 text-red-500 mr-1" />}
+                      {item.change > 0 && <ArrowUp className="h-4 w-4 text-green-500 mr-1" />}
+                      {item.change < 0 && <ArrowDown className="h-4 w-4 text-red-500 mr-1" />}
                       {Math.abs(item.change)}
                     </div>
                   </TableCell>
