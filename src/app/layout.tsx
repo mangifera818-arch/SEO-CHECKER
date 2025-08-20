@@ -12,6 +12,8 @@ import {
   SidebarInset,
   SidebarTrigger,
   SidebarFooter,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
 } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -21,11 +23,16 @@ import {
   Search,
   Settings,
   Bot,
+  LogOut,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import React from "react";
 import { Toaster } from "@/components/ui/toaster";
+import { AuthProvider, useAuth } from "@/context/AuthContext";
+import AuthGuard from "@/components/AuthGuard";
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
+import { Button } from "@/components/ui/button";
 import './globals.css';
 
 const mainNavItems = [
@@ -42,26 +49,46 @@ const bottomNavItems = [
 const allNavItems = [...mainNavItems, ...bottomNavItems];
 
 function UserProfile() {
+  const { user, signOut } = useAuth();
+
+  if (!user) {
+    return null;
+  }
+
     return (
+      <Collapsible>
         <div className="flex items-center gap-2 p-2">
             <Avatar className="h-8 w-8">
-                <AvatarImage src="https://placehold.co/40x40.png" alt="@user" data-ai-hint="male avatar" />
-                <AvatarFallback>U</AvatarFallback>
+                <AvatarImage src={user.photoURL || "https://placehold.co/40x40.png"} alt={user.displayName || "User"} data-ai-hint="male avatar" />
+                <AvatarFallback>{user.displayName?.[0] || 'U'}</AvatarFallback>
             </Avatar>
             <div className="flex flex-col">
-                <span className="text-sm font-medium">User</span>
+                <CollapsibleTrigger asChild>
+                  <Button variant="ghost" className="p-0 h-auto justify-start">
+                    <span className="text-sm font-medium">{user.displayName || 'User'}</span>
+                  </Button>
+                </CollapsibleTrigger>
             </div>
         </div>
+        <CollapsibleContent>
+            <SidebarMenuSub>
+                <SidebarMenuSubButton onClick={signOut} size="sm">
+                    <LogOut />
+                    <span>Logout</span>
+                </SidebarMenuSubButton>
+            </SidebarMenuSub>
+        </CollapsibleContent>
+      </Collapsible>
     );
 }
 
 function AppContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+
   const currentPage = allNavItems.slice().reverse().find(item => {
     if (item.exact) {
       return pathname === item.href;
     }
-    // Handle nested routes for active state
     return pathname.startsWith(item.href) && (pathname === item.href || pathname.charAt(item.href.length) === '/');
   });
 
@@ -129,7 +156,9 @@ function AppContent({ children }: { children: React.ReactNode }) {
             </h1>
         </header>
         <main className="flex-1 overflow-auto p-4 md:p-6">
-            {children}
+            <AuthGuard>
+              {children}
+            </AuthGuard>
         </main>
       </SidebarInset>
     </SidebarProvider>
@@ -150,7 +179,9 @@ export default function AppLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        <AppContent>{children}</AppContent>
+        <AuthProvider>
+          <AppContent>{children}</AppContent>
+        </AuthProvider>
         <Toaster />
       </body>
     </html>
