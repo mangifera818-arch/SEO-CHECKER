@@ -4,8 +4,6 @@ import { Check } from "lucide-react";
 
 const features = [
   "AI SEO Assistant",
-  "Video Analyzer",
-  "Channel Health Audit",
   "Rank Tracker",
   "Keyword Explorer",
 ];
@@ -24,13 +22,11 @@ export default function BillingPage() {
                 <p className="text-muted-foreground">$0/month</p>
             </div>
             <ul className="space-y-2 text-sm text-muted-foreground">
-                {features.slice(0,2).map((feature) => (
-                    <li key={feature} className="flex items-center">
-                        <Check className="mr-2 h-4 w-4 text-primary" />
-                        {feature} (Limited)
-                    </li>
-                ))}
-                 {features.slice(2).map((feature) => (
+                <li className="flex items-center">
+                    <Check className="mr-2 h-4 w-4 text-primary" />
+                    AI SEO Assistant (Limited)
+                </li>
+                 {features.slice(1).map((feature) => (
                     <li key={feature} className="flex items-center">
                         <Check className="mr-2 h-4 w-4 text-muted" />
                         {feature} (Pro Only)
