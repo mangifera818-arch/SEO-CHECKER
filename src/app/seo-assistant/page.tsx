@@ -10,7 +10,6 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -98,7 +97,7 @@ export default function SeoAssistantPage() {
           <Form {...form}>
             <form
               ref={formRef}
-              onSubmit={form.handleSubmit(() => formAction(new FormData(formRef.current!)))}
+              action={formAction}
               className="space-y-6"
             >
               <FormField
@@ -113,9 +112,6 @@ export default function SeoAssistantPage() {
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      Enter comma-separated keywords that describe your video's topic.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -132,9 +128,6 @@ export default function SeoAssistantPage() {
                         {...field}
                       />
                     </FormControl>
-                    <FormDescription>
-                      Describe who your video is for.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
