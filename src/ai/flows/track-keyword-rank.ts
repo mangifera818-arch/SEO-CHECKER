@@ -40,6 +40,7 @@ Given the keyword and their channel ID, estimate the current search rank for tha
 Also, estimate the rank change from the last 7 days.
 
 The YouTube algorithm is complex, so provide a realistic but simulated ranking. The user understands this is an estimation.
+To make the simulation believable, introduce variability in the results for different keywords. Avoid returning the same rank and change for multiple keywords.
 
 - The rank should be an integer between 1 and 50. If it's unlikely to be ranked, return 0.
 - The change should be a small integer, e.g., between -5 and 5.
@@ -47,7 +48,7 @@ The YouTube algorithm is complex, so provide a realistic but simulated ranking. 
 Keyword: {{{keyword}}}
 Channel ID: {{{youtubeChannelId}}}
 
-Return a plausible rank and rank change. For the keyword field in the output, return the keyword that was provided in the input.`,
+Return a plausible and varied rank and rank change. For the keyword field in the output, return the keyword that was provided in the input.`,
 });
 
 const trackKeywordRankFlow = ai.defineFlow(
