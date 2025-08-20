@@ -14,12 +14,6 @@ const metrics = [
     icon: LineChart,
     description: "Average change in last 7 days.",
   },
-  {
-    title: "Channel Audits",
-    value: "1 / 1",
-    icon: ClipboardCheck,
-    description: "Comprehensive channel reviews.",
-  },
 ];
 
 export default function DashboardPage() {
