@@ -98,7 +98,6 @@ export default function SeoAssistantPage() {
           <Form {...form}>
             <form
               ref={formRef}
-              action={formAction}
               onSubmit={form.handleSubmit(() => formAction(new FormData(formRef.current!)))}
               className="space-y-6"
             >
