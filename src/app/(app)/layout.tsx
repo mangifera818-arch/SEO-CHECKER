@@ -50,7 +50,12 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const currentPage = allNavItems.slice().reverse().find(item => pathname.startsWith(item.href));
+  const currentPage = allNavItems.slice().reverse().find(item => {
+    if (item.exact) {
+      return pathname === item.href;
+    }
+    return pathname.startsWith(item.href);
+  });
 
   const isNavItemActive = (item: {href: string, exact?: boolean}) => {
     if (item.exact) {
